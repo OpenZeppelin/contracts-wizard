@@ -913,9 +913,10 @@
     "@nomicfoundation/solidity-analyzer-linux-x64-musl" "0.1.2"
     "@nomicfoundation/solidity-analyzer-win32-x64-msvc" "0.1.2"
 
-"@openzeppelin/community-contracts@git+https://github.com/OpenZeppelin/openzeppelin-community-contracts.git#b0ddd27":
+"@openzeppelin/community-contracts@git+https://github.com/OpenZeppelin/openzeppelin-community-contracts.git#c8af6e6":
   version "0.0.1"
-  resolved "git+https://github.com/OpenZeppelin/openzeppelin-community-contracts.git#b0ddd275a4c5d87ba2ded654b33e08db85094588"
+  uid c8af6e6ef099726e5d4e1e6547dcd4273d603536
+  resolved "git+https://github.com/OpenZeppelin/openzeppelin-community-contracts.git#c8af6e6ef099726e5d4e1e6547dcd4273d603536"
 
 "@openzeppelin/confidential-contracts@^0.3.2":
   version "0.3.2"
