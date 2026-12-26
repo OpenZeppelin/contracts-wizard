@@ -79,7 +79,8 @@
         <span>Voting Delay</span>
         <HelpTooltip>Delay since proposal is created until voting starts.</HelpTooltip>
       </span>
-      <input bind:value={opts.delay} use:error={errors?.delay} />
+      <!-- Shown above so that it does not cover the Voting Period input -->
+      <input bind:value={opts.delay} use:error={{ message: errors?.delay, placement: 'top' }} />
     </label>
 
     <label class="labeled-input">

@@ -2,6 +2,7 @@ import test from 'ava';
 import { governor } from '.';
 
 import type { GovernorOptions } from './governor';
+import { OptionsError } from './error';
 import { buildGovernor } from './governor';
 import { printContract } from './print';
 
@@ -184,4 +185,47 @@ test('API assert defaults', async t => {
 test('API isAccessControlRequired', async t => {
   t.is(governor.isAccessControlRequired({ upgradeable: 'uups' }), false);
   t.is(governor.isAccessControlRequired({}), false);
+});
+
+test('reports all invalid options at once', async t => {
+  const error = t.throws(
+    () =>
+      buildGovernor({
+        name: 'MyGovernor',
+        delay: 'a',
+        period: 'b',
+        proposalThreshold: 'c',
+        decimals: -1,
+        quorumMode: 'absolute',
+        quorumAbsolute: 'd',
+      }),
+    { instanceOf: OptionsError },
+  );
+  t.deepEqual(error!.messages, {
+    decimals: 'Not a valid number',
+    delay: 'Bad duration format',
+    period: 'Bad duration format',
+    proposalThreshold: 'Not a valid number',
+    quorumAbsolute: 'Not a valid number',
+  });
+});
+
+test('reports only the invalid options', async t => {
+  const error = t.throws(
+    () =>
+      buildGovernor({
+        name: 'MyGovernor',
+        delay: '1 day',
+        period: '1 month',
+        clockMode: 'timestamp',
+        quorumMode: 'percent',
+        quorumPercent: 101,
+        quorumAbsolute: 'not used in percent mode',
+      }),
+    { instanceOf: OptionsError },
+  );
+  t.deepEqual(error!.messages, {
+    period: 'Invalid unit for timestamp',
+    quorumPercent: 'Invalid percentage',
+  });
 });
