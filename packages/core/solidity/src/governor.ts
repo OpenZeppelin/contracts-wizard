@@ -3,7 +3,7 @@ import type { CommonOptions } from './common-options';
 import { withCommonDefaults, defaults as commonDefaults } from './common-options';
 import type { Contract, ImportContract } from './contract';
 import { ContractBuilder } from './contract';
-import { OptionsError } from './error';
+import { OptionsError, validateAll } from './error';
 import { printContract } from './print';
 import { setInfo } from './set-info';
 import { setUpgradeableGovernor } from './set-upgradeable';
@@ -89,7 +89,13 @@ export function buildGovernor(opts: GovernorOptions): Contract {
 
   const c = new ContractBuilder(allOpts.name);
 
-  validateDecimals(allOpts.decimals);
+  validateAll(
+    () => validateDecimals(allOpts.decimals),
+    () => getVotingDelay(allOpts),
+    () => getVotingPeriod(allOpts),
+    () => getProposalThreshold(allOpts),
+    () => validateQuorum(allOpts),
+  );
 
   addBase(c, allOpts);
   addSettings(c, allOpts);
@@ -274,14 +280,20 @@ function addVotes(c: ContractBuilder) {
 
 export const numberPattern = /^(?!$)(\d*)(?:\.(\d+))?(?:e(\d+))?$/;
 
+function validateQuorum(opts: Required<GovernorOptions>) {
+  if (opts.quorumMode === 'percent' && opts.quorumPercent > 100) {
+    throw new OptionsError({
+      quorumPercent: 'Invalid percentage',
+    });
+  } else if (opts.quorumMode === 'absolute' && !numberPattern.test(opts.quorumAbsolute)) {
+    throw new OptionsError({
+      quorumAbsolute: 'Not a valid number',
+    });
+  }
+}
+
 function addQuorum(c: ContractBuilder, opts: Required<GovernorOptions>) {
   if (opts.quorumMode === 'percent') {
-    if (opts.quorumPercent > 100) {
-      throw new OptionsError({
-        quorumPercent: 'Invalid percentage',
-      });
-    }
-
     const { quorumFractionNumerator, quorumFractionDenominator } = getQuorumFractionComponents(opts.quorumPercent);
 
     const GovernorVotesQuorumFraction = {
@@ -297,12 +309,6 @@ function addQuorum(c: ContractBuilder, opts: Required<GovernorOptions>) {
     c.addParent(GovernorVotesQuorumFraction, [quorumFractionNumerator]);
     c.addOverride(GovernorVotesQuorumFraction, functions.quorum);
   } else if (opts.quorumMode === 'absolute') {
-    if (!numberPattern.test(opts.quorumAbsolute)) {
-      throw new OptionsError({
-        quorumAbsolute: 'Not a valid number',
-      });
-    }
-
     const returnStatement =
       opts.decimals === 0 || opts.votes === 'erc721votes'
         ? `return ${opts.quorumAbsolute};`

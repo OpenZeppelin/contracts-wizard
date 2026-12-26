@@ -1,19 +1,22 @@
-import tippy from 'tippy.js';
+import tippy, { type Placement } from 'tippy.js';
 
 const klass = 'has-error';
 
-export function error(node: HTMLElement, initialError?: string) {
+type ErrorTooltip = string | { message?: string; placement: Placement };
+
+export function error(node: HTMLElement, initialError?: ErrorTooltip) {
   const t = tippy(node, {
-    placement: 'right',
+    placement: typeof initialError === 'object' ? initialError.placement : 'right',
     theme: 'light-red border',
     trigger: 'manual',
     hideOnClick: false,
     interactive: true,
   });
 
-  function update(newError?: string) {
-    if (newError) {
-      t.setContent(newError);
+  function update(newError?: ErrorTooltip) {
+    const message = typeof newError === 'object' ? newError.message : newError;
+    if (message) {
+      t.setContent(message);
       t.show();
       node.classList.add(klass);
     } else {
